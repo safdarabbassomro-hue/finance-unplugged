@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finance Unplugged 2025</title>
+    <meta name="theme-color" content="#064e3b">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+        body { -webkit-tap-highlight-color: transparent; background-color: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS (Inline SVGs to ensure offline capability) ---
+        const Icons = {
+            Calendar: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>,
+            MapPin: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>,
+            Clock: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
+            Coffee: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>,
+            Mountain: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"></path></svg>,
+            Moon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>,
+            Sun: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>,
+            Music: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>,
+            Award: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>,
+            Plane: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12h20"></path><path d="M13 12l5-9"></path><path d="M13 12l5 9"></path></svg>,
+            ChevronRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>,
+            Utensils: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>,
+            Briefcase: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>,
+            Users: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>,
+            Flame: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-2.246-3.656-3.6-5.434a9.927 9.927 0 0 1 .465 5.518A2.5 2.5 0 0 0 8.5 14.5Z"></path><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5 0-1 1.5-2 1.5-2.5 0-2.3-3.2-3.8-3.2-3.8.3.9-.3 2-1.3 3a5.5 5.5 0 0 1-5 2.5 7 7 0 0 0-2 7 7 7 0 0 0 6 6.3Z"></path></svg>,
+            Info: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        };
+
+        const AgendaApp = () => {
+            const [activeTab, setActiveTab] = useState('welcome');
+            const [selectedDay, setSelectedDay] = useState(1);
+
+            const scheduleData = {
+                1: {
+                    date: "Tuesday, Dec 16th",
+                    title: "The Disconnect",
+                    events: [
+                        { time: "09:30 AM", title: "Departure", location: "Islamabad Airport", icon: <Icons.Plane />, type: "travel", desc: "Group assembly and departure for Bhurban." },
+                        { time: "12:00 PM", title: "Check-In & Lunch", location: "Zevar Hall", icon: <Icons.Utensils />, type: "food", desc: "Welcome drink and room allocation." },
+                        { time: "02:00 PM", title: "Leisure Break", location: "Hotel Premises", icon: <Icons.Coffee />, type: "leisure", desc: "Rest, prayer, and freshening up." },
+                        { time: "06:30 PM", title: "Refreshments", location: "Chinaar Hall", icon: <Icons.Coffee />, type: "food", desc: "Evening tea and snacks." },
+                        { time: "07:00 PM", title: "Neon Canvas Night", location: "TBD", icon: <Icons.Moon />, type: "social", desc: "Dress code: Creative/Bright. Let your creativity glow." },
+                        { time: "09:30 PM", title: "Dinner & Bonfire", location: "Garden Area", icon: <Icons.Flame />, type: "social", desc: "Warm clothes recommended. Acoustic vibes." },
+                        { time: "10:30 PM", title: "Board Games", location: "Lounge", icon: <Icons.Users />, type: "leisure", desc: "Unwind with strategy and fun." }
+                    ]
+                },
+                2: {
+                    date: "Wednesday, Dec 17th",
+                    title: "Synergy & Strategy",
+                    events: [
+                        { time: "08:00 AM", title: "Breakfast", location: "Nadia Restaurant", icon: <Icons.Coffee />, type: "food", desc: "Fuel up for an active day." },
+                        { time: "09:00 AM", title: "Trekking", location: "Chinaar Golf Club", icon: <Icons.Mountain />, type: "activity", desc: "Morning hike. Wear comfortable sports shoes." },
+                        { time: "09:30 AM", title: "Zumba Session", location: "Golf Club", icon: <Icons.Music />, type: "activity", desc: "High energy warm-up." },
+                        { time: "10:00 AM", title: "Flat Out Pyramid", location: "Lawn Area", icon: <Icons.Briefcase />, type: "work", desc: "Team building challenge: Building the foundation." },
+                        { time: "12:30 PM", title: "Lunch & Prayers", location: "Hotel", icon: <Icons.Utensils />, type: "food", desc: "Mid-day break." },
+                        { time: "02:00 PM", title: "Outdoor Activities", location: "Grounds", icon: <Icons.Sun />, type: "activity", desc: "Group games and networking." },
+                        { time: "03:00 PM", title: "Skit Preparation", location: "Breakout Rooms", icon: <Icons.Music />, type: "work", desc: "Final rehearsal for the evening acts." },
+                        { time: "04:00 PM", title: "Leisure Break", location: "Rooms", icon: <Icons.Clock />, type: "leisure", desc: "Rest and change for the gala." },
+                        { time: "07:30 PM", title: "Recognition Night", location: "Chinaar Hall", icon: <Icons.Award />, type: "highlight", desc: "Formal Attire. Celebrating our wins." }
+                    ]
+                },
+                3: {
+                    date: "Thursday, Dec 18th",
+                    title: "Wellness & Departure",
+                    events: [
+                        { time: "09:00 AM", title: "Breakfast", location: "Nadia Restaurant", icon: <Icons.Coffee />, type: "food", desc: "Final team breakfast." },
+                        { time: "10:00 AM", title: "Checkout", location: "Reception", icon: <Icons.Briefcase />, type: "admin", desc: "Clear incidentals and return keys." },
+                        { time: "11:00 AM", title: "Lunch & Wellness", location: "The Samarkand House", icon: <Icons.Sun />, type: "leisure", desc: "Relaxation session before travel." },
+                        { time: "03:00 PM", title: "Checkout & Departure", location: "Samarkand", icon: <Icons.Plane />, type: "travel", desc: "Bus leaves for ISB Airport." },
+                        { time: "05:00 PM", title: "Reach ISB Airport", location: "Islamabad", icon: <Icons.MapPin />, type: "travel", desc: "Check-in processing." },
+                        { time: "07:00 PM", title: "Flights to Karachi", location: "Terminal", icon: <Icons.Plane />, type: "travel", desc: "Safe travels home." }
+                    ]
+                }
+            };
+
+            const getDayLabel = (day) => {
+                switch(day) {
+                    case 1: return "Tue 16";
+                    case 2: return "Wed 17";
+                    case 3: return "Thu 18";
+                    default: return "";
+                }
+            };
+
+            return (
+                <div className="flex flex-col h-screen bg-slate-900 text-slate-100 font-sans overflow-hidden max-w-md mx-auto shadow-2xl border-x border-slate-700">
+                    {/* HEADER */}
+                    <div className="bg-emerald-900 p-6 rounded-b-3xl shadow-lg relative z-10 shrink-0">
+                        <div className="flex justify-between items-start mb-4">
+                            <div>
+                                <h2 className="text-emerald-300 text-xs font-bold tracking-widest uppercase mb-1">2025 Annual Offsite</h2>
+                                <h1 className="text-3xl font-extrabold text-white leading-tight">
+                                    Finance<br/>
+                                    <span className="text-emerald-400">Unplugged</span>
+                                </h1>
+                            </div>
+                            <div className="bg-emerald-800 p-2 rounded-full">
+                                <Icons.Mountain className="text-emerald-200 w-6 h-6" />
+                            </div>
+                        </div>
+                        
+                        <div className="flex space-x-4 text-sm text-emerald-100/80">
+                            <div className="flex items-center">
+                                <span className="mr-1"><Icons.Calendar/></span>
+                                <span>Dec 16-18</span>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-1"><Icons.MapPin/></span>
+                                <span>PC Bhurban</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* NAVIGATION TABS */}
+                    <div className="flex justify-center my-4 space-x-2 px-4 shrink-0">
+                        {[1, 2, 3].map((day) => (
+                            <button
+                                key={day}
+                                onClick={() => { setActiveTab('agenda'); setSelectedDay(day); }}
+                                className={`flex-1 py-2 px-4 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                                    activeTab === 'agenda' && selectedDay === day
+                                        ? 'bg-emerald-500 text-white shadow-lg scale-105'
+                                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                                }`}
+                            >
+                                Day {day}
+                                <span className="block text-[10px] font-normal opacity-70">{getDayLabel(day)}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* SCROLLABLE CONTENT AREA */}
+                    <div className="flex-1 overflow-y-auto px-4 pb-20 custom-scrollbar">
+                        {activeTab === 'welcome' && (
+                            <div className="space-y-6 animate-fadeIn p-2">
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700">
+                                    <h3 className="text-xl font-bold text-white mb-2">Welcome to the Retreat</h3>
+                                    <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                                        We spend 365 days balancing books. For the next 72 hours, we're balancing ourselves. 
+                                        No spreadsheets. No signals. Just us.
+                                    </p>
+                                    <button 
+                                        onClick={() => {setActiveTab('agenda'); setSelectedDay(1);}}
+                                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-semibold transition-colors flex items-center justify-center"
+                                    >
+                                        View Agenda <span className="ml-2"><Icons.ChevronRight/></span>
+                                    </button>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                        <div className="w-8 h-8 text-orange-500 mb-2"><Icons.Flame/></div>
+                                        <h4 className="font-bold text-white">Bonfire</h4>
+                                        <p className="text-xs text-slate-400">Day 1 • 9:30 PM</p>
+                                    </div>
+                                    <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                        <div className="w-8 h-8 text-yellow-500 mb-2"><Icons.Award/></div>
+                                        <h4 className="font-bold text-white">Awards</h4>
+                                        <p className="text-xs text-slate-400">Day 2 • 7:30 PM</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700 mt-4">
+                                   <h4 className="font-bold text-white flex items-center mb-2">
+                                       <span className="w-4 h-4 mr-2 text-emerald-400"><Icons.Info/></span>
+                                       Quick Logistics
+                                   </h4>
+                                   <ul className="text-xs text-slate-300 space-y-2">
+                                     <li>• Bring warm jacket for evening events.</li>
+                                     <li>• Sports shoes mandatory for trekking.</li>
+                                     <li>• Keep CNIC handy for airport/hotel.</li>
+                                   </ul>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'agenda' && (
+                            <div className="animate-fadeIn">
+                                <div className="flex items-center justify-between mb-4 px-1">
+                                    <h3 className="text-xl font-bold text-white">{scheduleData[selectedDay].title}</h3>
+                                    <span className="text-xs text-emerald-400 font-mono bg-emerald-900/30 px-2 py-1 rounded">
+                                        {scheduleData[selectedDay].date}
+                                    </span>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {scheduleData[selectedDay].events.map((event, idx) => (
+                                        <div key={idx} className="group relative pl-4 border-l-2 border-slate-700 hover:border-emerald-500 transition-colors pb-6 last:pb-0">
+                                            {/* Timeline Dot */}
+                                            <div className={`absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-slate-900 ${
+                                                event.type === 'highlight' ? 'bg-yellow-500' : 
+                                                event.type === 'travel' ? 'bg-blue-500' :
+                                                event.type === 'food' ? 'bg-rose-500' :
+                                                'bg-emerald-500'
+                                            }`}></div>
+
+                                            <div className="bg-slate-800 p-4 rounded-xl hover:bg-slate-750 transition-colors shadow-sm">
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <span className="text-emerald-400 font-mono text-xs font-bold">{event.time}</span>
+                                                    <div className="text-slate-400">{event.icon}</div>
+                                                </div>
+                                                <h4 className="text-white font-bold text-lg mb-1">{event.title}</h4>
+                                                <div className="flex items-center text-xs text-slate-400 mb-2">
+                                                    <span className="mr-1"><Icons.MapPin/></span>
+                                                    {event.location}
+                                                </div>
+                                                <p className="text-sm text-slate-300 border-t border-slate-700 pt-2 mt-2">
+                                                    {event.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* BOTTOM NAV */}
+                    <div className="bg-slate-900 border-t border-slate-800 p-4 shrink-0 flex justify-around items-center text-xs text-slate-400">
+                        <button 
+                            onClick={() => setActiveTab('welcome')}
+                            className={`flex flex-col items-center ${activeTab === 'welcome' ? 'text-emerald-400' : ''}`}
+                        >
+                            <span className="mb-1"><Icons.Mountain/></span>
+                            Home
+                        </button>
+                        <button 
+                            onClick={() => {setActiveTab('agenda'); setSelectedDay(1);}}
+                            className={`flex flex-col items-center ${activeTab === 'agenda' ? 'text-emerald-400' : ''}`}
+                        >
+                            <span className="mb-1"><Icons.Calendar/></span>
+                            Schedule
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<AgendaApp />);
+
+        // Register Service Worker for Offline Capabilities
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('Service Worker Registered!', reg))
+                    .catch(err => console.log('Service Worker Failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
